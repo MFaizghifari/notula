@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notula — Arsip rapat</title>
+<style>
+:root{
+  --paper:#FAFAF7; --ink:#17191E; --muted:#71747E; --line:#E5E4DF;
+  --rec:#D6342C; --rec-soft:#FBEAE8; --card:#FFFFFF;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#101114; --ink:#ECECEA; --muted:#8B8E98; --line:#26272B;
+    --rec:#FF6B61; --rec-soft:#3A1F1D; --card:#17181C;
+  }
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font:16px/1.6 system-ui,-apple-system,"SF Pro Text",sans-serif;
+}
+:focus-visible{outline:2px solid var(--rec); outline-offset:2px; border-radius:2px}
+.wrap{max-width:860px; margin:0 auto; padding:36px 24px 90px}
+
+/* ---------- header ---------- */
+.topline{display:flex; justify-content:space-between; align-items:center; gap:16px}
+.brand{display:flex; align-items:center; gap:9px;
+  font:13px/1 ui-monospace,"SF Mono",monospace; letter-spacing:.1em; text-transform:uppercase; color:var(--muted)}
+.brand .dot{width:9px; height:9px; border-radius:50%; background:var(--rec)}
+@media (prefers-reduced-motion: no-preference){
+  .brand .dot{animation:pulse 3s ease-in-out infinite}
+  @keyframes pulse{50%{opacity:.4}}
+}
+.hotkey{font:12px/1 ui-monospace,"SF Mono",monospace; color:var(--muted); white-space:nowrap}
+.hotkey kbd{
+  font:inherit; border:1px solid var(--line); border-bottom-width:2px; border-radius:5px;
+  padding:3px 6px; background:var(--card);
+}
+h1{font-family:ui-serif,"New York",Georgia,serif; font-size:clamp(32px,5vw,46px);
+  font-weight:600; margin:20px 0 10px; letter-spacing:-.01em}
+#stats{font:13px/1.6 ui-monospace,"SF Mono",monospace; color:var(--muted); margin:0 0 24px}
+#stats strong{color:var(--ink); font-weight:600}
+#stats .ai{color:var(--rec)}
+
+/* ---------- search ---------- */
+.searchbox{position:relative; margin-bottom:10px}
+#q{
+  width:100%; font:15px system-ui,sans-serif; color:var(--ink);
+  background:var(--card); border:1px solid var(--line); border-radius:10px;
+  padding:12px 44px 12px 14px;
+}
+#q::placeholder{color:var(--muted)}
+#q:focus{border-color:var(--rec); outline:none}
+.slash{
+  position:absolute; right:10px; top:50%; transform:translateY(-50%);
+  font:12px ui-monospace,"SF Mono",monospace; color:var(--muted);
+  border:1px solid var(--line); border-radius:5px; padding:2px 7px; pointer-events:none;
+}
+
+/* ---------- featured latest ---------- */
+.latest{
+  display:block; text-decoration:none; color:inherit; background:var(--card);
+  border:1px solid var(--line); border-radius:14px; padding:20px 22px; margin:18px 0 8px;
+  position:relative; overflow:hidden;
+}
+.latest::before{content:""; position:absolute; left:0; top:0; bottom:0; width:4px; background:var(--rec)}
+.latest:hover{border-color:var(--muted)}
+.latest .tag{font:11px/1 ui-monospace,"SF Mono",monospace; letter-spacing:.12em;
+  text-transform:uppercase; color:var(--rec); margin-bottom:8px; display:block}
+.latest .name{font-family:ui-serif,"New York",Georgia,serif; font-size:24px; font-weight:600;
+  letter-spacing:-.01em; display:block; margin-bottom:4px}
+.latest .sub{font:12.5px ui-monospace,"SF Mono",monospace; color:var(--muted); display:block; margin-bottom:8px}
+.latest .summary{color:var(--muted); font-size:14.5px; line-height:1.55; display:-webkit-box;
+  -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
+.latest .go{font-size:14px; font-weight:600; color:var(--rec); margin-top:10px; display:inline-block}
+
+/* ---------- month + rows (the tape index) ---------- */
+.month{
+  font:11px/1 ui-monospace,"SF Mono",monospace; letter-spacing:.12em; text-transform:uppercase;
+  color:var(--muted); margin:32px 0 2px; padding-bottom:9px; border-bottom:1px solid var(--line);
+}
+.rows{border-left:2px solid var(--line); margin-left:21px}
+a.row{
+  display:grid; grid-template-columns:74px 1fr auto; gap:6px 16px; align-items:baseline;
+  padding:14px 12px 14px 20px; text-decoration:none; color:inherit; border-radius:0 10px 10px 0;
+  position:relative;
+}
+a.row::before{content:""; position:absolute; left:-2px; top:50%; transform:translateY(-50%);
+  width:10px; height:2px; background:var(--muted)}
+a.row:hover{background:var(--card); box-shadow:inset 0 0 0 1px var(--line)}
+.when{font:12.5px ui-monospace,"SF Mono",monospace; color:var(--muted); white-space:nowrap}
+.when strong{color:var(--ink); font-weight:600}
+.name{font-family:ui-serif,"New York",Georgia,serif; font-size:19px; font-weight:600; letter-spacing:-.005em}
+.side{display:flex; gap:10px; align-items:baseline}
+.dur{font:12.5px ui-monospace,"SF Mono",monospace; color:var(--muted); white-space:nowrap}
+.chip{
+  font:11px/1 ui-monospace,"SF Mono",monospace; color:var(--rec);
+  border:1px solid var(--rec); border-radius:999px; padding:3px 8px; white-space:nowrap;
+}
+.summary{grid-column:2 / -1; color:var(--muted); font-size:14px; line-height:1.55;
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
+
+/* ---------- empty ---------- */
+.empty{
+  border:1px dashed var(--line); border-radius:14px; padding:44px 28px; text-align:center;
+  color:var(--muted); margin-top:28px;
+}
+.empty .big{font-family:ui-serif,"New York",Georgia,serif; font-size:20px; color:var(--ink); margin-bottom:6px}
+.empty kbd{font:12px ui-monospace,"SF Mono",monospace; border:1px solid var(--line);
+  border-bottom-width:2px; border-radius:5px; padding:2px 6px; background:var(--card)}
+
+@media (max-width:560px){
+  a.row{grid-template-columns:1fr auto}
+  .when{grid-column:1 / -1}
+  .summary{grid-column:1 / -1}
+  .hotkey{display:none}
+  .rows{margin-left:0; border-left:none}
+  a.row{padding-left:12px}
+  a.row::before{display:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topline">
+    <span class="brand"><span class="dot"></span> Notula</span>
+    <span class="hotkey"><kbd>&#8963;&#8984;N</kbd> mulai / berhenti merekam</span>
+  </div>
+  <h1>Arsip rapat</h1>
+  <p id="stats"></p>
+  <div class="searchbox">
+    <input id="q" type="search" placeholder="Cari nama rapat atau isi ringkasan…" autocomplete="off">
+    <span class="slash">/</span>
+  </div>
+  <div id="latest"></div>
+  <div id="list"></div>
+</div>
+
+<script>
+const DATA = {{DATA}};
+const MEETINGS = DATA.meetings;
+
+const fmtDur = s => {
+  if (!s) return "0 mnt";
+  const h = Math.floor(s/3600), m = Math.round(s%3600/60);
+  if (h) return `${h} j ${m} mnt`;
+  return m ? `${m} mnt` : `${s} dtk`;
+};
+const MONTHS = ["","Januari","Februari","Maret","April","Mei","Juni","Juli",
+  "Agustus","September","Oktober","November","Desember"];
+const monthLabel = ym => {
+  const [y, mo] = ym.split("-").map(Number);
+  return mo ? `${MONTHS[mo]} ${y}` : "Tanpa tanggal";
+};
+const pageOf = m => encodeURIComponent(m.folder) + "/rapat.html";
+
+// header stats — real totals, not decoration
+const st = DATA.stats;
+document.getElementById("stats").innerHTML = st.count
+  ? `<strong>${st.count}</strong> rapat · <strong>${fmtDur(st.seconds)}</strong> terekam · ` +
+    `<span class="ai"><strong>${st.actions}</strong> action item</span>`
+  : "Belum ada rekaman.";
+
+// featured latest meeting
+const latestBox = document.getElementById("latest");
+if (MEETINGS.length) {
+  const m = MEETINGS[0];
+  const a = document.createElement("a");
+  a.className = "latest";
+  a.href = pageOf(m);
+  a.innerHTML = `<span class="tag">Terbaru</span><span class="name"></span>` +
+    `<span class="sub"></span><span class="summary"></span><span class="go">Buka rapat &rarr;</span>`;
+  a.querySelector(".name").textContent = m.name;
+  a.querySelector(".sub").textContent =
+    `${m.started_at} · ${fmtDur(m.duration)}` + (m.actions ? ` · ${m.actions} action item` : "");
+  a.querySelector(".summary").textContent = m.summary || "Belum ada ringkasan.";
+  latestBox.appendChild(a);
+}
+
+// the archive list
+const list = document.getElementById("list");
+const q = document.getElementById("q");
+
+function render(filter){
+  const needle = (filter || "").trim().toLowerCase();
+  const items = MEETINGS.filter((m, i) =>
+    (needle || i > 0) &&  // latest already featured unless searching
+    (!needle || (m.name + " " + m.summary).toLowerCase().includes(needle)));
+  list.innerHTML = "";
+  latestBox.style.display = needle ? "none" : "";
+  if (!items.length && !MEETINGS.length) {
+    list.innerHTML = `<div class="empty"><div class="big">Belum ada rapat.</div>` +
+      `Tekan <kbd>&#8963;&#8984;N</kbd> atau klik ikon &#9678; di menu bar untuk mulai merekam. Hasilnya muncul di sini.</div>`;
+    return;
+  }
+  if (!items.length && needle) {
+    list.innerHTML = `<div class="empty"><div class="big">Tidak ketemu.</div>Coba kata kunci lain.</div>`;
+    return;
+  }
+  let lastMonth = "", rows = null;
+  items.forEach(m => {
+    const ym = (m.started_at || "").slice(0, 7);
+    if (ym !== lastMonth) {
+      lastMonth = ym;
+      const h = document.createElement("div");
+      h.className = "month";
+      h.textContent = monthLabel(ym);
+      list.appendChild(h);
+      rows = document.createElement("div");
+      rows.className = "rows";
+      list.appendChild(rows);
+    }
+    const a = document.createElement("a");
+    a.className = "row";
+    a.href = pageOf(m);
+    const day = (m.started_at || "").slice(8, 10);
+    const time = (m.started_at || "").slice(11, 16);
+    a.innerHTML = `<span class="when"><strong></strong> </span><span class="name"></span>` +
+      `<span class="side"><span class="dur"></span></span><span class="summary"></span>`;
+    a.querySelector(".when strong").textContent = day;
+    a.querySelector(".when").append(" " + time);
+    a.querySelector(".name").textContent = m.name;
+    a.querySelector(".dur").textContent = fmtDur(m.duration);
+    if (m.actions) {
+      const c = document.createElement("span");
+      c.className = "chip";
+      c.textContent = m.actions + " AI";
+      a.querySelector(".side").appendChild(c);
+    }
+    a.querySelector(".summary").textContent = m.summary;
+    rows.appendChild(a);
+  });
+}
+q.addEventListener("input", () => render(q.value));
+document.addEventListener("keydown", e => {
+  if (e.key === "/" && document.activeElement !== q) { e.preventDefault(); q.focus(); }
+  if (e.key === "Escape" && document.activeElement === q) { q.value = ""; render(""); q.blur(); }
+});
+render("");
+</script>
+</body>
+</html>

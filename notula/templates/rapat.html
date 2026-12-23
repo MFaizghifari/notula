@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}} — Notula</title>
+<style>
+:root{
+  --paper:#FAFAF7; --ink:#17191E; --muted:#71747E; --line:#E5E4DF;
+  --rec:#D6342C; --rec-soft:#FBEAE8; --peserta:#4059C8; --peserta-soft:#EDF0FC;
+  --card:#FFFFFF;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#101114; --ink:#ECECEA; --muted:#8B8E98; --line:#26272B;
+    --rec:#FF6B61; --rec-soft:#3A1F1D; --peserta:#8DA2F5; --peserta-soft:#1D2340;
+    --card:#17181C;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font:16px/1.6 system-ui,-apple-system,"SF Pro Text",sans-serif;
+  padding-bottom:84px;
+}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--rec); outline-offset:2px; border-radius:2px}
+
+/* ---------- document header ---------- */
+header.doc{max-width:1200px; margin:0 auto; padding:28px 24px 8px}
+.topline{display:flex; justify-content:space-between; align-items:baseline; gap:16px;
+  font:12px/1 ui-monospace,"SF Mono",monospace; letter-spacing:.08em; color:var(--muted)}
+.topline a{text-decoration:none; color:var(--muted)}
+.topline a:hover{color:var(--ink)}
+.brand{display:inline-flex; align-items:center; gap:7px; text-transform:uppercase}
+.brand .dot{width:8px; height:8px; border-radius:50%; background:var(--rec); display:inline-block}
+h1{
+  font-family:ui-serif,"New York",Georgia,serif;
+  font-size:clamp(28px,4.5vw,44px); font-weight:600; line-height:1.15;
+  margin:18px 0 8px; letter-spacing:-.01em;
+}
+.meta{font:13px/1.5 ui-monospace,"SF Mono",monospace; color:var(--muted)}
+header.doc::after{content:""; display:block; height:1px; background:var(--line); margin-top:22px}
+
+/* ---------- panes ---------- */
+main{max-width:1200px; margin:0 auto; padding:0 24px; display:grid;
+  grid-template-columns:minmax(0,11fr) minmax(0,9fr); gap:48px}
+.pane{min-width:0; padding-top:20px}
+.pane-label{
+  font:12px/1 ui-monospace,"SF Mono",monospace; letter-spacing:.12em;
+  text-transform:uppercase; color:var(--muted); margin:0 0 16px;
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+}
+
+/* notulen typography */
+.notulen h2{font-family:ui-serif,"New York",Georgia,serif; font-size:22px; font-weight:600;
+  margin:28px 0 10px; letter-spacing:-.01em}
+.notulen h2:first-child{margin-top:4px}
+.notulen h3{font-size:15px; font-weight:600; margin:20px 0 6px}
+.notulen p{margin:8px 0}
+.notulen ul,.notulen ol{margin:8px 0; padding-left:22px}
+.notulen li{margin:4px 0}
+.notulen table{border-collapse:collapse; width:100%; margin:12px 0; font-size:14.5px}
+.notulen th{text-align:left; font:11px/1.4 ui-monospace,"SF Mono",monospace;
+  letter-spacing:.08em; text-transform:uppercase; color:var(--muted);
+  border-bottom:1px solid var(--ink); padding:6px 10px 6px 0}
+.notulen td{border-bottom:1px solid var(--line); padding:8px 10px 8px 0; vertical-align:top}
+.notulen code{font:13px ui-monospace,"SF Mono",monospace; background:var(--line); padding:1px 5px; border-radius:4px}
+a.ts{font:12.5px ui-monospace,"SF Mono",monospace; color:var(--rec);
+  text-decoration:none; border-bottom:1px dotted var(--rec); white-space:nowrap}
+a.ts:hover{background:var(--rec-soft)}
+.empty{color:var(--muted); font-style:italic}
+
+/* ---------- transcript = the tape ---------- */
+#tape{list-style:none; margin:0; padding:0; border-left:2px solid var(--line)}
+.minute{
+  font:11px/1 ui-monospace,"SF Mono",monospace; letter-spacing:.1em; color:var(--muted);
+  padding:18px 0 6px 18px; position:relative;
+}
+.minute::before{content:""; position:absolute; left:-2px; top:23px; width:10px; height:2px; background:var(--muted)}
+.utt{position:relative; margin:2px 0; border-radius:8px}
+.utt button{
+  all:unset; display:block; width:100%; cursor:pointer; padding:7px 12px 7px 18px;
+  border-radius:8px; -webkit-tap-highlight-color:transparent;
+}
+.utt button:hover{background:var(--card); box-shadow:inset 0 0 0 1px var(--line)}
+.utt .head{display:flex; gap:10px; align-items:baseline; margin-bottom:1px}
+.utt .who{font-size:11.5px; font-weight:700; letter-spacing:.06em; text-transform:uppercase}
+.utt.saya .who{color:var(--ink)}
+.utt.peserta .who{color:var(--peserta)}
+.utt .t{font:11.5px ui-monospace,"SF Mono",monospace; color:var(--muted)}
+.utt .text{font-size:15px; color:var(--ink)}
+.utt.peserta{border-left:3px solid var(--peserta); margin-left:-2px}
+.utt.now button{background:var(--rec-soft)}
+.utt.now::before{content:""; position:absolute; left:-4px; top:8px; bottom:8px; width:3px;
+  background:var(--rec); border-radius:2px}
+#follow{
+  all:unset; cursor:pointer; font:11px/1 ui-monospace,"SF Mono",monospace;
+  letter-spacing:.08em; text-transform:uppercase; color:var(--muted);
+  padding:5px 10px; border:1px solid var(--line); border-radius:999px;
+}
+#follow[aria-pressed="true"]{color:var(--rec); border-color:var(--rec)}
+#follow:hover{border-color:var(--muted)}
+
+/* ---------- tape bar ---------- */
+#tapebar{
+  position:fixed; left:0; right:0; bottom:0; background:var(--card);
+  border-top:1px solid var(--line); padding:12px max(24px,env(safe-area-inset-left));
+  display:flex; align-items:center; gap:14px;
+}
+#play{
+  all:unset; cursor:pointer; width:40px; height:40px; border-radius:50%;
+  background:var(--rec); color:#fff; display:grid; place-items:center; font-size:15px;
+  flex:none;
+}
+#play:hover{filter:brightness(1.08)}
+.clock{font:12.5px ui-monospace,"SF Mono",monospace; color:var(--muted); flex:none; min-width:52px}
+#scrub{flex:1; accent-color:var(--rec); height:4px}
+@media (prefers-reduced-motion: no-preference){
+  #tapebar.playing .brandpulse{animation:pulse 1.6s ease-in-out infinite}
+  @keyframes pulse{50%{opacity:.35}}
+}
+
+/* ---------- narrow ---------- */
+@media (max-width: 860px){
+  main{grid-template-columns:1fr; gap:8px}
+  header.doc{padding-top:18px}
+}
+</style>
+</head>
+<body>
+<header class="doc">
+  <div class="topline">
+    <a href="../index.html">&larr; Semua rapat</a>
+    <span class="brand"><span class="dot brandpulse"></span> Notula</span>
+  </div>
+  <h1>{{TITLE}}</h1>
+  <div class="meta">{{META_LINE}}</div>
+</header>
+
+<main>
+  <section class="pane notulen" aria-label="Notulen">
+    <h2 class="pane-label">Notulen</h2>
+    {{NOTULEN}}
+  </section>
+  <section class="pane" aria-label="Transkrip">
+    <h2 class="pane-label">Transkrip
+      <button id="follow" aria-pressed="true" title="Sorot ucapan yang sedang diputar">Ikuti audio</button>
+    </h2>
+    <ol id="tape"></ol>
+  </section>
+</main>
+
+<footer id="tapebar" hidden>
+  <button id="play" aria-label="Putar">&#9654;</button>
+  <span class="clock" id="clock">00:00</span>
+  <input type="range" id="scrub" min="0" max="0" step="0.1" value="0" aria-label="Posisi audio">
+  <span class="clock" id="total">--:--</span>
+  <audio id="audio" preload="metadata"></audio>
+</footer>
+
+<script>
+const SEGMENTS = {{SEGMENTS}};
+const AUDIO_FILE = "{{AUDIO_FILE}}";
+
+const fmt = s => {
+  s = Math.max(0, Math.floor(s));
+  const h = Math.floor(s/3600), m = Math.floor(s%3600/60), sec = s%60;
+  const mm = String(m).padStart(2,"0"), ss = String(sec).padStart(2,"0");
+  return h ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
+};
+
+// ---- build the tape
+const tape = document.getElementById("tape");
+let lastMinute = -1;
+SEGMENTS.forEach((seg, i) => {
+  const minute = Math.floor(seg.t/60);
+  if (minute !== lastMinute) {
+    lastMinute = minute;
+    const li = document.createElement("li");
+    li.className = "minute";
+    li.textContent = fmt(minute*60);
+    tape.appendChild(li);
+  }
+  const li = document.createElement("li");
+  li.className = "utt " + (seg.who.toLowerCase() === "saya" ? "saya" : "peserta");
+  li.id = "seg" + i;
+  const btn = document.createElement("button");
+  btn.title = "Putar dari sini";
+  btn.innerHTML = `<span class="head"><span class="who"></span><span class="t"></span></span><span class="text"></span>`;
+  btn.querySelector(".who").textContent = seg.who;
+  btn.querySelector(".t").textContent = fmt(seg.t);
+  btn.querySelector(".text").textContent = seg.text;
+  btn.addEventListener("click", () => seekTo(seg.t));
+  li.appendChild(btn);
+  tape.appendChild(li);
+});
+if (!SEGMENTS.length) {
+  tape.innerHTML = '<li class="minute">Tidak ada ucapan terdeteksi.</li>';
+}
+
+// ---- tape bar
+const audio = document.getElementById("audio");
+const bar = document.getElementById("tapebar");
+const play = document.getElementById("play");
+const clock = document.getElementById("clock");
+const total = document.getElementById("total");
+const scrub = document.getElementById("scrub");
+const followBtn = document.getElementById("follow");
+let follow = true;
+
+if (AUDIO_FILE) {
+  audio.src = AUDIO_FILE;
+  bar.hidden = false;
+}
+audio.addEventListener("loadedmetadata", () => {
+  scrub.max = audio.duration;
+  total.textContent = fmt(audio.duration);
+});
+audio.addEventListener("error", () => { bar.hidden = true; });
+
+function seekTo(t){
+  if (bar.hidden) return;
+  audio.currentTime = t;
+  audio.play();
+}
+play.addEventListener("click", () => audio.paused ? audio.play() : audio.pause());
+audio.addEventListener("play",  () => { play.innerHTML = "&#10074;&#10074;"; play.setAttribute("aria-label","Jeda"); bar.classList.add("playing"); });
+audio.addEventListener("pause", () => { play.innerHTML = "&#9654;"; play.setAttribute("aria-label","Putar"); bar.classList.remove("playing"); });
+scrub.addEventListener("input", () => { audio.currentTime = +scrub.value; });
+
+// ---- playhead sync
+let current = -1;
+audio.addEventListener("timeupdate", () => {
+  clock.textContent = fmt(audio.currentTime);
+  scrub.value = audio.currentTime;
+  const t = audio.currentTime;
+  let idx = -1;
+  for (let i = 0; i < SEGMENTS.length; i++) {
+    if (t >= SEGMENTS[i].t - 0.2 && t <= SEGMENTS[i].e + 0.5) idx = i;
+    if (SEGMENTS[i].t > t) break;
+  }
+  if (idx !== current) {
+    if (current >= 0) document.getElementById("seg"+current)?.classList.remove("now");
+    current = idx;
+    if (idx >= 0) {
+      const el = document.getElementById("seg"+idx);
+      el.classList.add("now");
+      if (follow && !audio.paused) el.scrollIntoView({block:"center", behavior:"smooth"});
+    }
+  }
+});
+
+// manual scroll pauses following; the chip turns it back on
+followBtn.addEventListener("click", () => setFollow(!follow));
+function setFollow(v){ follow = v; followBtn.setAttribute("aria-pressed", String(v)); }
+["wheel","touchmove"].forEach(ev =>
+  document.querySelector('[aria-label="Transkrip"]').addEventListener(ev, () => setFollow(false), {passive:true})
+);
+
+// notulen timestamp links seek the tape
+document.querySelectorAll("a.ts").forEach(a => {
+  a.addEventListener("click", e => {
+    e.preventDefault();
+    const t = +a.dataset.t;
+    seekTo(t);
+    const idx = SEGMENTS.findIndex(s => s.e >= t);
+    if (idx >= 0) document.getElementById("seg"+idx)?.scrollIntoView({block:"center", behavior:"smooth"});
+  });
+});
+</script>
+</body>
+</html>

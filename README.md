@@ -71,3 +71,7 @@ Tersimpan di `~/Documents/Notula/<tanggal jam> <nama rapat>/`:
 | `meeting.m4a` | Audio gabungan |
 | `mic.wav`, `system.wav` | Rekaman mentah |
 | `meta.json` | Nama, waktu mulai, durasi |
+
+## License
+
+[MIT](LICENSE)
